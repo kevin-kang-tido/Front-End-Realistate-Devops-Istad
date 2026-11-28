@@ -8,7 +8,7 @@
 pipeline {
     agent any
 
-    // Runs when GitHub calls https://jenkins.example.com/github-webhook/
+    // Runs when GitHub calls http://34.55.173.61:8080/github-webhook/
     triggers { githubPush() }
 
     options {
@@ -18,7 +18,7 @@ pipeline {
 
     environment {
         APP_NAME   = 'frontend'
-        REGISTRY   = 'registry.example.com'          // Nexus Docker registry (behind NGINX + HTTPS)
+        REGISTRY   = '34.55.173.61:8082'          // Nexus Docker registry (plain HTTP, no domain)
         IMAGE      = "${REGISTRY}/${APP_NAME}"
         VERSION    = "1.0.${BUILD_NUMBER}"            // version tag, never "latest"
         CONFIG_JOB = 'frontend-config'                // name of the config pipeline in Jenkins
