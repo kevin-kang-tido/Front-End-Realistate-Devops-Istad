@@ -1,7 +1,8 @@
 // =====================================================================
 // PROJECT PIPELINE (frontend)
 // Trigger : GitHub webhook on every push to the frontend repo
-// Steps   : build Docker image -> push to Nexus with version tag
+// Steps   : build Docker image -> run Cypress E2E tests against it
+//           -> push to Nexus with version tag
 //           -> start the frontend-config pipeline with the new tag
 // Notify  : Telegram on success / failure
 // =====================================================================
@@ -34,6 +35,43 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh 'docker build --build-arg APP_VERSION=$VERSION -t $IMAGE:$VERSION .'
+            }
+        }
+
+        stage('E2E Tests (Cypress)') {
+            // Starts the image we just built on a private Docker network and runs
+            // the Cypress tests against it. If a test fails, nothing is pushed or deployed.
+            steps {
+                sh '''
+                    NET=e2e-$BUILD_NUMBER
+                    docker network create $NET
+
+                    docker run -d --name app-$BUILD_NUMBER --network $NET $IMAGE:$VERSION
+
+                    # wait up to 60 s for the app to answer
+                    for i in $(seq 1 30); do
+                        docker exec app-$BUILD_NUMBER wget -qO- http://localhost:3000 > /dev/null 2>&1 && break
+                        sleep 2
+                    done
+
+                    docker build -f Dockerfile.cypress -t cypress-e2e:$BUILD_NUMBER .
+                    docker run --name cy-$BUILD_NUMBER --network $NET \
+                        -e CYPRESS_BASE_URL=http://app-$BUILD_NUMBER:3000 \
+                        cypress-e2e:$BUILD_NUMBER
+                '''
+            }
+            post {
+                always {
+                    // keep screenshots of failed tests, then clean everything up
+                    sh '''
+                        rm -rf cypress-screenshots
+                        docker cp cy-$BUILD_NUMBER:/e2e/cypress/screenshots ./cypress-screenshots || true
+                        docker rm -f cy-$BUILD_NUMBER app-$BUILD_NUMBER || true
+                        docker network rm e2e-$BUILD_NUMBER || true
+                        docker rmi cypress-e2e:$BUILD_NUMBER || true
+                    '''
+                    archiveArtifacts artifacts: 'cypress-screenshots/**', allowEmptyArchive: true
+                }
             }
         }
 

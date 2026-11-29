@@ -2,6 +2,8 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package*.json ./
+# Cypress is only for local/CI testing, skip its large binary in the image
+ENV CYPRESS_INSTALL_BINARY=0
 RUN npm install
 COPY . .
 # Jenkins passes the version so the page can show it

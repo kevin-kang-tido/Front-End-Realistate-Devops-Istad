@@ -1,0 +1,6 @@
+# Test runner image used by the Jenkins "E2E Tests (Cypress)" stage.
+# Keep the tag in sync with the "cypress" version in package.json.
+FROM cypress/included:16.4.0
+WORKDIR /e2e
+COPY cypress.config.js ./
+COPY cypress ./cypress

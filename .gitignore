@@ -2,3 +2,6 @@ node_modules/
 .next/
 .vscode/
 .idea/
+cypress/screenshots/
+cypress/videos/
+cypress-screenshots/
