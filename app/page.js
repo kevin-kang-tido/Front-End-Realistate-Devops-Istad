@@ -109,7 +109,7 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ---------- Hero ---------- */}
+      {/* ---------- Hero save change---------- */}
       <section className="hero" id="top">
         <Image src={house4} alt="Wooden chalet with a pool in front of mountains" fill priority placeholder="blur" sizes="(max-width: 1240px) 100vw, 1200px" className="hero-img" />
         <div className="hero-overlay" />
