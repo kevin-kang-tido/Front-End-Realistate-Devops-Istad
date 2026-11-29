@@ -121,7 +121,7 @@ export default function Home() {
         </div>
         <div className="hero-content">
           <span className="chip"><HomeIcon size={14} /> Dream • Search • Own</span>
-          <h1>Discover Spaces<br />That Feel Like <span className="underline">Home</span></h1>
+          <h1>Discover Spaces<br />That Feel Like <span className="underline">Home DEVOPS ISTAD 2026</span></h1>
           <p>Find handpicked properties for rent or sale that match your lifestyle and budget.</p>
         </div>
 
